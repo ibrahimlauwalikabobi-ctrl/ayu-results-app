@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4b2a86"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AYU Results"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Results and report sheet manager for A.Y.U Science Academy, developed by the Exam Office."><title>A.Y.U Results Manager</title>
+<meta name="theme-color" content="#4b2a86"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AYU Results"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Results and report sheet manager for A.Y.U Science Academy, developed by the Exam Office."><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script><title>A.Y.U Results Manager</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f1f8;--card:#fff;--ink:#1a1426;--mut:#6b6480;--brand:#4b2a86;--on:#fff;--gold:#7a1634;--line:#e0dbec;--soft:#efeaf8;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -107,11 +107,18 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .sg .ln{border-top:1.5px solid #1b1530}
 .dev{border-top:2px solid #4b2a86}
 .ttl:before,.ttl:after{height:3px}
+#gate{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 80% 10%,rgba(255,255,255,.14),transparent 45%),linear-gradient(160deg,#2c1760,#4b2a86 55%,#7a1634);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto}
+#gate .gl{width:112px;height:112px;border-radius:26px;background:#fff;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.35)}#gate .gl img{width:100%;height:100%;object-fit:contain;border-radius:22px}
+#gate h2{font-size:25px;margin:18px 0 6px}#gate p{margin:0 0 14px;opacity:.9;max-width:340px}
+#gate .gb{background:#fff;color:#4b2a86;border:0;border-radius:14px;padding:14px 34px;font:700 17px 'Public Sans',sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#gate .gs{margin:18px auto 6px;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 16px;max-width:340px;text-align:left;font-size:13.5px}#gate .gs b{display:block;margin-bottom:4px}
+#gate .gc{background:none;border:0;color:#fff;text-decoration:underline;margin-top:12px;font:inherit;cursor:pointer;opacity:.9}
 @media (max-width:640px){.sheet{padding:14px;font-size:11px;min-width:680px}.hero{padding-bottom:58px}}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#print){display:none!important}body{background:#fff}#print{display:block}.sheet{width:100%;margin:0;page-break-after:always;min-width:0;padding:10px;break-inside:avoid}.sheet:last-child{page-break-after:auto}@page{size:A4;margin:10mm}:root{padding:0}}
 </style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-label="Install the app"></div>
 <header class="hero"><div class="wrap">
  <div class="brand"><div class="logo" id="hl">AYU</div><div><h1 id="hn">A.Y.U Science Academy</h1><p>Results and Report Sheet Manager</p></div></div>
  <div class="pick"><label for="cs">Class</label><select id="cs" onchange="S.cls=this.value;save();go(cur)"></select><label for="ts">Term</label><select id="ts" onchange="S.term=this.value;save();go(cur)"></select><button class="btn" id="ib" style="display:none;background:#fff;color:#4b2a86">Install app</button><span id="hm" style="font-size:13px;opacity:.9"></span></div><div id="ih" style="display:none;margin-top:10px;font-size:12.5px;background:rgba(255,255,255,.16);padding:8px 12px;border-radius:10px"></div>
@@ -143,6 +150,7 @@ function calc(){
  rows.forEach(function(r){r.pos=r.n?1+rows.filter(function(o){return o.n&&o.t>r.t}).length:null});
  ss.forEach(function(b){var l=rows.filter(function(r){return r.per[b]}).map(function(r){return r.per[b].T});sub[b]={avg:l.length?l.reduce(function(a,c){return a+c},0)/l.length:0,list:l}});
  return {rows:rows,sub:sub,ss:ss,M:M}}
+function autoP(p){return p>=70?'An outstanding performance this term. Keep up the excellent work and stay focused.':p>=60?'A very good performance this term. With a little more effort, you can reach the top.':p>=50?'A good performance this term. Keep working hard and aim higher.':p>=45?'A fair performance this term. You can do better with more effort and regular study.':p>=40?'A weak attempt this term. More effort and serious study are needed to improve.':'A poor performance this term. You must put in much more effort and seek help from your teachers.'}
 function auto(p){return p>=70?'An excellent result. Keep up the outstanding work.':p>=60?'A very good performance. Aim even higher next term.':p>=50?'A good result. With more effort, you can do better.':p>=45?'A fair result. Put in more effort and ask for help where needed.':p>=40?'A pass. You must work harder next term.':'A weak result. Serious improvement is needed.'}
 function logoHtml(){return '<img src="'+(S.logo||LOGO)+'" alt="">'}
 
@@ -150,7 +158,7 @@ function sheet(r,d){
  var s=r.s,pn=S.principal||'Abdulmalik Aliyu',lg=S.logo||LOGO,og=r.n?gr(r.t/r.n):['',''];
  var rowsH=d.ss.map(function(b){var p=r.per[b],c=p?gr(p.T):['',''],sc=p?p.sc:['','',''],sp=p?1+d.sub[b].list.filter(function(x){return x>p.T}).length:'';
   return '<tr><td class="l">'+esc(b)+'</td><td>'+esc(sc[0])+'</td><td>'+esc(sc[1])+'</td><td>'+esc(sc[2])+'</td><td><b>'+(p?p.T:'')+'</b></td><td>'+(p?'<span class="g g'+c[0]+'">'+c[0]+'</span>':'')+'</td><td>'+(p?ord(sp):'')+'</td><td>'+(p?d.sub[b].avg.toFixed(1):'')+'</td><td class="l" style="font-weight:400">'+c[1]+'</td></tr>'}).join('');
- var cm=S.cm[s.id]||auto(r.pct),pc=S.pc[s.id]||'Promoted and well done.';
+ var cm=S.cm[s.id]||auto(r.pct),pc=S.pc[s.id]||autoP(r.pct);
  function it(l,v){return '<div><span>'+l+'</span><b>'+esc(v)+'</b></div>'}
  var STAMP='<svg viewBox="0 0 120 120"><defs><path id="sp" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><g fill="none" stroke="#7a1634" stroke-width="3"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="37" stroke-width="1.5"/></g><text transform="rotate(-14 60 60)" font-family="Arial" font-size="8.5" font-weight="700" fill="#7a1634" letter-spacing=".8"><textPath href="#sp">A.Y.U SCIENCE ACADEMY \u2022 GUMMI, ZAMFARA STATE</textPath></text><text x="60" y="54" text-anchor="middle" font-family="Arial" font-size="8" fill="#7a1634">\u2605 \u2605 \u2605</text><text x="60" y="68" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#7a1634">PRINCIPAL</text><text x="60" y="80" text-anchor="middle" font-family="Arial" font-size="6.5" fill="#7a1634" letter-spacing=".6">OFFICIAL SEAL</text></svg>';
  return '<section class="sheet"><img class="wm" src="'+lg+'" alt=""><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>'
@@ -183,14 +191,39 @@ function home(){var d=calc(),ss=d.ss,cells=d.rows.length*ss.length,done=0;d.rows
 function students(){var st=studs();
  $('#main').innerHTML='<div class="card"><h2>Add a student to '+S.cls+'</h2><p class="sub">Positions are worked out from everyone listed here.</p><div class="row"><label class="f">Full name<input class="in" id="sn"></label><label class="f">Admission number<input class="in" id="sa"></label><label class="f">Gender<select class="in" id="sg"><option>Male</option><option>Female</option></select></label></div><div class="bar"><button class="btn" onclick="addS()">Add student</button></div></div>'
  +'<div class="card"><h2>Add many at once</h2><p class="sub">Type one name per line.</p><textarea class="in" id="bulk" rows="4"></textarea><div class="bar"><button class="btn alt" onclick="addMany()">Add all names</button></div></div>'
+ +'<div class="card"><h2>Upload class list</h2><p class="sub">Upload an Excel or CSV file with the columns Name, Admission number and Gender. A heading row is fine. Students are added to '+S.cls+'. You can check the list before it is saved.</p><input class="in" type="file" accept=".csv,.xlsx,.xls,.txt" onchange="pickNames(this)"><div id="pv"></div></div>'
  +'<div class="card"><h2>'+S.cls+' students ('+st.length+')</h2>'+(st.length?'<div class="scroll"><table class="t"><tr><th>#</th><th>Name</th><th>Adm. No</th><th>Gender</th><th></th></tr>'+st.map(function(s,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.adm)+'</td><td>'+s.g+'</td><td><button class="btn bad" onclick="delS(\''+s.id+'\')">Remove</button></td></tr>'}).join('')+'</table></div>':'<div class="empty">No students in '+S.cls+' yet.</div>')+'</div>'}
 function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function nk(n){return String(n).toLowerCase().replace(/[^\p{L}\s]/gu,' ').split(/\s+/).filter(Boolean).sort().join(' ')}
+function parseText(t){return t.split(/\r?\n/).filter(function(l){return l.trim()}).map(function(l){var d=l.indexOf('\t')>=0?'\t':l.indexOf(';')>=0?';':',';return l.split(d).map(function(x){return x.trim().replace(/^"|"$/g,'')})})}
+function readFile(f,cb){var r=new FileReader();if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX){alert('The Excel reader has not loaded. Connect to the internet and try again, or save the file as CSV.');return}r.onload=function(e){var wb=XLSX.read(e.target.result,{type:'array'});cb(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}))};r.readAsArrayBuffer(f)}else{r.onload=function(e){cb(parseText(e.target.result))};r.readAsText(f)}}
+function pickNames(el){if(el.files[0])readFile(el.files[0],impNames)}
+function impNames(rows){if(rows.length&&/name/i.test(rows[0].join(' ')))rows=rows.slice(1);
+ var ex=studs().map(function(x){return nk(x.name)}),seen={},list=[],dup=0,ng=0;
+ rows.forEach(function(r){r=r.slice();if(/^\d+$/.test(String(r[0]).trim())&&r.length>1)r.shift();var n=String(r[0]||'').trim();if(!n)return;var k=nk(n);if(ex.indexOf(k)>=0||seen[k]){dup++;return}seen[k]=1;var g=/^f/i.test(String(r[2]||''))?'Female':/^m/i.test(String(r[2]||''))?'Male':'';if(!g)ng++;list.push({name:n,adm:String(r[1]||'').trim(),g:g})});
+ ui.imp=list;$('#pv').innerHTML=list.length?'<p class="sub" style="margin-top:10px"><b>'+list.length+' new students found</b> for '+S.cls+(dup?'. '+dup+' skipped because they are already listed or repeated':'')+(ng?'. '+ng+' have no gender, you can leave them blank':'')+'.</p><div class="scroll"><table class="t"><tr><th>Name</th><th>Adm. No</th><th>Gender</th></tr>'+list.slice(0,8).map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.adm)+'</td><td>'+x.g+'</td></tr>'}).join('')+(list.length>8?'<tr><td colspan="3">and '+(list.length-8)+' more</td></tr>':'')+'</table></div><div class="bar"><button class="btn" onclick="okNames()">Add '+list.length+' students</button></div>':'<p class="sub" style="margin-top:10px">No new names found. Check that the names are in the first column.</p>'}
+function okNames(){(ui.imp||[]).forEach(function(x){S.students.push({id:uid(),name:x.name,adm:x.adm,g:x.g,cls:S.cls})});ui.imp=[];save();students()}
+function pickSc(el){if(el.files[0])readFile(el.files[0],impScores)}
+function impScores(rows){var st=studs(),map={};st.forEach(function(x){map[nk(x.name)]=x});
+ if(rows.length&&!rows[0].slice(1).some(function(c){return c!==''&&!isNaN(+c)}))rows=rows.slice(1);
+ var seen={},cnt={},out=[],ok=0;rows=rows.map(function(r){r=r.slice();if(/^\d+$/.test(String(r[0]).trim())&&r.length>=5)r.shift();return r}).filter(function(r){return String(r[0]||'').trim()});rows.forEach(function(r){var q=nk(r[0]);cnt[q]=(cnt[q]||0)+1});
+ rows.forEach(function(r){var n=String(r[0]).trim(),k=nk(n),x=map[k],v=[1,2,3].map(function(i){return r[i]==null?'':String(r[i]).trim()}),bad=null;
+  if(!x)bad='Name not found in '+S.cls;else if(cnt[k]>1)bad='Name appears '+cnt[k]+' times in the file, fix it first';
+  else{for(var i=0;i<3;i++){if(v[i]==='')continue;if(isNaN(+v[i])){bad='Not a number: '+v[i];break}if(+v[i]<0||+v[i]>S.max[i]){bad=['CA1','CA2','Exam'][i]+' is above the maximum of '+S.max[i]+': '+v[i];break}}
+   if(!bad&&v.every(function(c){return c===''}))bad='No scores on this row'}
+  if(x)seen[k]=1;var old=x&&(S.scores[x.id]||{})[ui.sub];out.push({n:n,x:x,v:v,bad:bad,rep:!bad&&old&&tot(old)!==null});if(!bad)ok++});
+ var miss=st.filter(function(x){return !seen[nk(x.name)]});ui.sc=out;ui.scSub=ui.sub;
+ $('#rv').innerHTML='<p class="sub" style="margin-top:10px"><b>'+ok+' rows ready</b>, '+(out.length-ok)+' with problems. Nothing is saved until you confirm.</p><div class="scroll"><table class="t"><tr><th>Name in file</th><th>CA1</th><th>CA2</th><th>Exam</th><th>Check</th></tr>'+out.map(function(o){return '<tr'+(o.bad?' style="color:var(--bad)"':'')+'><td>'+esc(o.n)+(o.x&&o.x.name!==o.n?'<br><small>matched: '+esc(o.x.name)+'</small>':'')+'</td><td>'+esc(o.v[0])+'</td><td>'+esc(o.v[1])+'</td><td>'+esc(o.v[2])+'</td><td>'+(o.bad?esc(o.bad):o.rep?'Replaces existing marks':'OK')+'</td></tr>'}).join('')+'</table></div>'
+ +(miss.length?'<p class="sub" style="margin-top:8px">No row in the file for: '+miss.map(function(x){return esc(x.name)}).join(', ')+'</p>':'')
+ +(ok?'<div class="bar"><button class="btn" onclick="okScores()">Import '+ok+' rows</button></div>':'')}
+function okScores(){(ui.sc||[]).forEach(function(o){if(o.bad)return;S.scores[o.x.id]=S.scores[o.x.id]||{};S.scores[o.x.id][ui.scSub]=o.v.map(function(c){return c===''?'':+c})});ui.sc=[];save();scores()}
 function addS(){var n=$('#sn').value.trim();if(!n){$('#sn').focus();return}S.students.push({id:uid(),name:n,adm:$('#sa').value.trim(),g:$('#sg').value,cls:S.cls});save();students()}
 function addMany(){$('#bulk').value.split('\n').forEach(function(n){n=n.trim();if(n)S.students.push({id:uid(),name:n,adm:'',g:'Male',cls:S.cls})});save();students()}
 function delS(id){if(!confirm('Remove this student and their scores?'))return;S.students=S.students.filter(function(s){return s.id!==id});delete S.scores[id];save();students()}
 
 function scores(){var ss=subs(),st=studs();if(!ui.sub||ss.indexOf(ui.sub)<0)ui.sub=ss[0];
  $('#main').innerHTML='<div class="card"><h2>Enter scores</h2><p class="sub">Pick a subject and fill in each student. Totals and grades update as you type. Everything saves automatically.</p><label class="f" style="max-width:320px">Subject<select class="in" onchange="ui.sub=this.value;scores()">'+ss.map(function(b){return '<option'+(b===ui.sub?' selected':'')+'>'+esc(b)+'</option>'}).join('')+'</select></label></div>'
+ +(st.length?'<div class="card"><details><summary style="cursor:pointer;font-weight:700">Import '+esc(ui.sub)+' scores from a file or pasted text</summary><p class="sub" style="margin-top:8px">Columns: Name, CA1, CA2, Exam. Every row is checked and problems are shown before anything is saved.</p><input class="in" type="file" accept=".csv,.xlsx,.xls,.txt" onchange="pickSc(this)"><textarea class="in" id="sct" rows="4" placeholder="Name, CA1, CA2, Exam" style="margin-top:8px"></textarea><div class="bar"><button class="btn alt" onclick="impScores(parseText($(\'#sct\').value))">Check pasted data</button></div><div id="rv"></div></details></div>':'')
  +'<div class="card">'+(st.length?'<div class="scroll"><table class="t"><tr><th>Name</th><th>CA1 /'+S.max[0]+'</th><th>CA2 /'+S.max[1]+'</th><th>Exam /'+S.max[2]+'</th><th>Total</th><th>Grade</th></tr>'+st.map(function(s){var a=(S.scores[s.id]||{})[ui.sub]||['','',''],t=tot(a);
   return '<tr><td>'+esc(s.name)+'</td>'+[0,1,2].map(function(i){return '<td><input type="number" inputmode="numeric" min="0" max="'+S.max[i]+'" value="'+esc(a[i])+'" oninput="setSc(\''+s.id+'\','+i+',this)" aria-label="'+esc(s.name)+' score"></td>'}).join('')+'<td id="t'+s.id+'"><b>'+(t===null?'':t)+'</b></td><td id="g'+s.id+'">'+(t===null?'':'<span class="pill'+(gr(t)[0]==='F'?' f':'')+'">'+gr(t)[0]+'</span>')+'</td></tr>'}).join('')+'</table></div>':'<div class="empty">Add students to '+S.cls+' first.</div><div class="bar" style="justify-content:center"><button class="btn" onclick="go(\'students\')">Add students</button></div>')+'</div>'}
 function setSc(id,i,el){var v=el.value;if(v!==''){v=Math.max(0,Math.min(S.max[i],+v));if(+el.value!==v)el.value=v}
@@ -199,7 +232,7 @@ function setSc(id,i,el){var v=el.value;if(v!==''){v=Math.max(0,Math.min(S.max[i]
 
 function reports(){var d=calc(),r=d.rows.filter(function(x){return x.s.id===ui.pv})[0];
  $('#main').innerHTML='<div class="card"><h2>Report sheets for '+S.cls+'</h2><p class="sub">Preview a student, edit comments, then print or save as PDF.</p>'+(d.rows.length?'<div class="scroll"><table class="t"><tr><th>Name</th><th>Total</th><th>Average</th><th>Position</th><th></th></tr>'+d.rows.map(function(x){return '<tr><td>'+esc(x.s.name)+'</td><td>'+x.t+'</td><td>'+x.pct.toFixed(1)+'%</td><td>'+(x.pos?'<span class="pill">'+ord(x.pos)+'</span>':'')+'</td><td><button class="btn alt" onclick="ui.pv=\''+x.s.id+'\';reports();window.scrollTo(0,document.body.scrollHeight)">Preview</button></td></tr>'}).join('')+'</table></div><div class="bar"><button class="btn" onclick="pr(false)">Save all as PDF</button></div><p class="sub pn" style="color:var(--bad)"></p>':'<div class="empty">No students in '+S.cls+' yet.</div>')+'</div>'
- +(r?'<div class="card"><h2>Comments for '+esc(r.s.name)+'</h2><div class="row"><label class="f">Class master comment<textarea class="in" rows="2" oninput="S.cm[\''+r.s.id+'\']=this.value;save()" placeholder="'+esc(auto(r.pct))+'">'+esc(S.cm[r.s.id]||'')+'</textarea></label><label class="f">Principal comment<textarea class="in" rows="2" oninput="S.pc[\''+r.s.id+'\']=this.value;save()" placeholder="Promoted and well done.">'+esc(S.pc[r.s.id]||'')+'</textarea></label></div><div class="bar"><button class="btn alt" onclick="ui.pv=\''+r.s.id+'\';reports()">Refresh preview</button><button class="btn" onclick="pr(true)">Save this sheet as PDF</button></div><p class="sub pn" style="color:var(--bad)"></p></div><div class="scroll">'+sheet(r,d)+'</div>':'')}
+ +(r?'<div class="card"><h2>Comments for '+esc(r.s.name)+'</h2><div class="row"><label class="f">Class master comment<textarea class="in" rows="2" oninput="S.cm[\''+r.s.id+'\']=this.value;save()" placeholder="'+esc(auto(r.pct))+'">'+esc(S.cm[r.s.id]||'')+'</textarea></label><label class="f">Principal comment<textarea class="in" rows="2" oninput="S.pc[\''+r.s.id+'\']=this.value;save()" placeholder="'+esc(autoP(r.pct))+'">'+esc(S.pc[r.s.id]||'')+'</textarea></label></div><div class="bar"><button class="btn alt" onclick="ui.pv=\''+r.s.id+'\';reports()">Refresh preview</button><button class="btn" onclick="pr(true)">Save this sheet as PDF</button></div><p class="sub pn" style="color:var(--bad)"></p></div><div class="scroll">'+sheet(r,d)+'</div>':'')}
 function pr(one){if(window.self!==window.top){document.querySelectorAll('.pn').forEach(function(e){e.textContent='PDF saving is blocked inside this preview. Open the app from its GitHub link (or open it directly in your browser) and tap this button again.'});return}
  var d=calc(),l=one?d.rows.filter(function(x){return x.s.id===ui.pv}):d.rows;$('#print').innerHTML=l.map(function(r){return sheet(r,d)}).join('');window.print()}
 
@@ -221,6 +254,17 @@ window.addEventListener('appinstalled',function(){$('#ib').style.display='none'}
 $('#ib').onclick=function(){if(dp){dp.prompt();dp=null;$('#ib').style.display='none'}};
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone){$('#ih').style.display='block';$('#ih').textContent='To install on iPhone: open this page in Safari, tap the Share button, then tap Add to Home Screen.'}
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){})}
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function showGate(done){var g=$('#gate'),ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|; wv\)/i.test(ua);
+ var steps=done?'':inapp?'<b>This link opened inside another app</b>Tap the three dots at the top, choose <b style="display:inline">Open in Chrome</b> (or Open in browser), then tap Install app here.':ios?'<b>Install on iPhone</b>1. Open this page in Safari<br>2. Tap the Share button<br>3. Tap Add to Home Screen, then Add':'<b>Install on Android</b>Tap the Install app button above. If nothing happens, tap the three dots at the top right of Chrome, then choose Install app or Add to Home screen.';
+ g.innerHTML='<div class="gl"><img src="'+LOGO+'" alt=""></div><h2>'+(done?'App installed':'Install A.Y.U Results')+'</h2><p>'+(done?'Open it from your home screen. You can close this page now.':'Get the app on your phone for quick access, full screen and use without internet.')+'</p>'
+ +(done?'':'<button class="gb" id="gi">Install app</button><div class="gs">'+steps+'</div><button class="gc" id="gcp">Copy link</button><button class="gc" id="gx">Continue in browser</button>');
+ g.style.display='flex';if(done)return;
+ $('#gi').onclick=function(){if(dp){dp.prompt();dp.userChoice&&dp.userChoice.then(function(){dp=null})}else{$('#gi').textContent='Follow the steps below'}};
+ $('#gcp').onclick=function(){try{navigator.clipboard.writeText(location.href.split('#')[0]);$('#gcp').textContent='Link copied'}catch(e){$('#gcp').textContent=location.href}};
+ $('#gx').onclick=function(){g.style.display='none'}}
+window.addEventListener('appinstalled',function(){showGate(true)});
+if(!standalone())showGate(false);
 go('home');
 </script>
 </body>
